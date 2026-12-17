@@ -329,39 +329,10 @@ yesBtn.addEventListener("click", () => {
 });
 
 noBtn.addEventListener("click", () => {
-    alert("Dostęp zabroniony. Strona tylko dla osób 18+");
+    alert("Acceso restringido a mayores de 18 años.");
     window.close();
-    window.location.href = "https://www.google.pl";
+    window.location.href = "https://www.google.es";
 });
-
-// Show More functionality for description section
-const showMoreBtn = document.getElementById('showMoreBtn');
-const hiddenCards = document.querySelectorAll('.description-card.hidden');
-let isExpanded = false;
-
-if (showMoreBtn) {
-    showMoreBtn.addEventListener('click', () => {
-        isExpanded = !isExpanded;
-
-        hiddenCards.forEach(card => {
-            if (isExpanded) {
-                card.style.display = 'block';
-                // Small timeout to allow display: block to take effect before removing hidden class for animation
-                setTimeout(() => card.classList.remove('hidden'), 10);
-            } else {
-                card.classList.add('hidden');
-                setTimeout(() => card.style.display = 'none', 300); // Wait for transition if any
-            }
-        });
-
-        showMoreBtn.innerHTML = isExpanded ? 'Ver menos ↑' : 'Ver más →';
-
-        // If closing, scroll back to the start of the section
-        if (!isExpanded) {
-            document.getElementById('description').scrollIntoView({ behavior: 'smooth' });
-        }
-    });
-}
 
 // footer
 const city = document.getElementById("city");
@@ -374,6 +345,7 @@ function toggleCont() {
     });
 }
 
+// Footer year
 const yearSpan = document.querySelector('#year');
 if (yearSpan) {
     yearSpan.innerText = new Date().getFullYear();

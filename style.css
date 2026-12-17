@@ -1151,7 +1151,7 @@ a {
     transform: translateY(-5px);
 }
 
-.description-card h1 {
+.description-card h3 {
     font-size: 20px;
     font-weight: 700;
     margin-bottom: 15px;
@@ -1293,13 +1293,10 @@ footer svg {
 .cont-col {
     display: flex;
     flex-direction: column;
-}
-
-.cont-col:first-child {
     color: rgb(168, 167, 167);
 }
 
-.cont-col:first-child a:first-child {
+.cont-col a:first-child {
     color: white;
 }
 
@@ -2034,3 +2031,12 @@ footer svg {
         padding: 30px 20px;
     }
 }
+section[id], #marcas, #guia { scroll-margin-top: 145px; }
+#marcas { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; padding:24px 5%; }
+#marcas a { color:inherit; border:1px solid currentColor; border-radius:24px; padding:10px 16px; }
+#marcas a:hover, #marcas a:focus-visible { text-decoration:underline; }
+.comparison { width:100%; border-collapse:collapse; margin:24px 0 48px; font-size:clamp(12px, 3vw, 17px); }
+.comparison caption { padding:12px; }
+.comparison :is(th,td) { text-align:left; padding:14px 1%; border-bottom:1px solid #8887; }
+#description a { color:inherit; text-decoration:underline; }
+#description .container > p { margin:20px 0; line-height:1.65; }
