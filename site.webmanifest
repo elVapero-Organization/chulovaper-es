@@ -1,6 +1,6 @@
 {
-  "name": "ChuloVaper - Vapers Desechables en España",
-  "short_name": "ChuloVaper.es",
+  "name": "ChuloVaper.es",
+  "short_name": "ChuloVaper",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#0a1628",
+  "background_color": "#0a1628",
   "display": "standalone"
 }

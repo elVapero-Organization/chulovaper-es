@@ -1,352 +1,43 @@
-﻿// Mobile Menu Toggle
-const hamburger = document.getElementById('hamburger');
-const mobileMenu = document.getElementById('mobileMenu');
+(() => {
+  const $ = (s) => document.querySelector(s), modal = $("#ageModal"), yes = $("#yesBtn"), no = $("#noBtn");
+  if (!modal.hidden) { document.body.style.overflow = "hidden"; yes.focus(); }
+  yes.addEventListener("click", () => {
+    try { localStorage.setItem("adulto", "si"); } catch (_) {}
+    modal.hidden = true;
+    document.body.style.overflow = "";
+  });
+  no.addEventListener("click", () => { location.href = "https://www.google.es"; });
+  modal.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    e.preventDefault();
+    (document.activeElement === yes ? no : yes).focus();
+  });
 
-hamburger.addEventListener('click', () => {
-    hamburger.classList.toggle('active');
-    mobileMenu.classList.toggle('active');
-    header.classList.toggle('menu-open');
-});
+  const burger = $("#hamburger"), nav = $("#nav");
+  const menu = (open) => { nav.classList.toggle("active", open); burger.classList.toggle("active", open); burger.setAttribute("aria-expanded", open); };
+  burger.addEventListener("click", () => menu(!nav.classList.contains("active")));
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) menu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") menu(false); });
 
-// Close mobile menu when clicking outside
-document.addEventListener('click', (e) => {
-    if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
-        hamburger.classList.remove('active');
-        mobileMenu.classList.remove('active');
-        header.classList.remove('menu-open');
-    }
-});
-
-// Close mobile menu when clicking on a link
-const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
-mobileNavLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        hamburger.classList.remove('active');
-        mobileMenu.classList.remove('active');
-        header.classList.remove('menu-open');
+  const bar = $(".filter-buttons");
+  if (bar) {
+    bar.hidden = false;
+    const btns = [...bar.querySelectorAll("[data-f]")], clear = $(".clear"), items = [...document.querySelectorAll("#list > article")];
+    const run = () => {
+      const on = btns.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.f);
+      let n = 0;
+      items.forEach((a) => { const has = a.dataset.f.split(" "); a.hidden = !on.every((f) => has.includes(f)); if (!a.hidden) n++; });
+      $("#count").textContent = n + (n === 1 ? " modelo" : " modelos");
+      $("#none").hidden = n > 0;
+      clear.hidden = !on.length;
+    };
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b === clear) btns.forEach((x) => x.setAttribute("aria-pressed", "false"));
+      else b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+      run();
     });
-});
-
-// Smooth scroll for anchor links
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-            target.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
-    });
-});
-
-// Product card animation on scroll
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -100px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-        }
-    });
-}, observerOptions);
-
-// Observe all product cards
-document.addEventListener('DOMContentLoaded', () => {
-    const productCards = document.querySelectorAll('.product-card, .featured-card, .small-product');
-    productCards.forEach(card => {
-        card.style.opacity = '0';
-        card.style.transform = 'translateY(30px)';
-        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-        observer.observe(card);
-    });
-});
-
-// Image placeholder fallback
-document.addEventListener('DOMContentLoaded', () => {
-    const images = document.querySelectorAll('img');
-    images.forEach(img => {
-        img.addEventListener('error', function () {
-            // Create a placeholder if image fails to load
-            this.style.background = 'linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.2) 100%)';
-            this.style.display = 'flex';
-            this.style.alignItems = 'center';
-            this.style.justifyContent = 'center';
-            this.alt = this.alt || 'Product Image';
-        });
-    });
-});
-
-// Enhanced header scroll effect
-let lastScroll = 0;
-const header = document.querySelector('.header');
-
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-
-    if (currentScroll > 50) {
-        header.classList.add('scrolled');
-        header.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.5)';
-    } else {
-        header.classList.remove('scrolled');
-        header.style.boxShadow = 'none';
-    }
-
-    lastScroll = currentScroll;
-});
-
-header.style.transition = 'transform 0.3s ease, box-shadow 0.3s ease';
-
-// Product filter functionality
-const filterBtns = document.querySelectorAll('.filter-btn');
-filterBtns.forEach(btn => {
-    btn.addEventListener('click', function () {
-        // Remove active class from all buttons
-        filterBtns.forEach(b => b.classList.remove('active'));
-        // Add active class to clicked button
-        this.classList.add('active');
-
-        // Add simple animation effect
-        const products = document.querySelectorAll('.product-card');
-        products.forEach((product, index) => {
-            product.style.animation = 'none';
-            setTimeout(() => {
-                product.style.animation = `fadeInUp 0.6s ease ${index * 0.1}s forwards`;
-            }, 10);
-        });
-    });
-});
-
-// Add animation keyframes dynamically
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    
-    .filter-btn.active {
-        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
-        border-color: transparent !important;
-    }
-`;
-document.head.appendChild(style);
-
-// Navigation arrows functionality
-const navArrows = document.querySelectorAll('.nav-arrow');
-navArrows.forEach(arrow => {
-    arrow.addEventListener('click', function () {
-        const direction = this.textContent.trim();
-        const container = this.closest('.section-header').nextElementSibling;
-
-        if (container && container.classList.contains('products-grid')) {
-            const scrollAmount = direction === '←' ? -400 : 400;
-            container.scrollBy({
-                left: scrollAmount,
-                behavior: 'smooth'
-            });
-        }
-    });
-});
-
-// Add horizontal scroll capability to product grids on mobile
-document.addEventListener('DOMContentLoaded', () => {
-    const productGrids = document.querySelectorAll('.products-grid');
-
-    productGrids.forEach(grid => {
-        let isDown = false;
-        let startX;
-        let scrollLeft;
-
-        grid.addEventListener('mousedown', (e) => {
-            isDown = true;
-            grid.style.cursor = 'grabbing';
-            startX = e.pageX - grid.offsetLeft;
-            scrollLeft = grid.scrollLeft;
-        });
-
-        grid.addEventListener('mouseleave', () => {
-            isDown = false;
-            grid.style.cursor = 'grab';
-        });
-
-        grid.addEventListener('mouseup', () => {
-            isDown = false;
-            grid.style.cursor = 'grab';
-        });
-
-        grid.addEventListener('mousemove', (e) => {
-            if (!isDown) return;
-            e.preventDefault();
-            const x = e.pageX - grid.offsetLeft;
-            const walk = (x - startX) * 2;
-            grid.scrollLeft = scrollLeft - walk;
-        });
-    });
-});
-
-// Thumbnail gallery functionality
-document.addEventListener('DOMContentLoaded', () => {
-    const thumbnails = document.querySelectorAll('.detail-thumbnails img');
-    const mainImage = document.querySelector('.detail-main-image img');
-    const detailTitle = document.getElementById('detailTitle');
-    const detailBattery = document.getElementById('detailBattery');
-    const detailPuffs = document.getElementById('detailPuffs');
-    const detailLiquid = document.getElementById('detailLiquid');
-    const buyNowBtn = document.getElementById('buyNowBtn');
-
-    if (thumbnails.length > 0 && mainImage) {
-        thumbnails.forEach(thumb => {
-            thumb.addEventListener('click', function () {
-                // Remove active state from all thumbnails
-                thumbnails.forEach(t => t.style.borderColor = 'rgba(255, 255, 255, 0.1)');
-
-                // Add active state to clicked thumbnail
-                this.style.borderColor = 'rgba(59, 130, 246, 0.8)';
-
-                // Update content with fade effect
-                if (detailTitle) detailTitle.style.opacity = '0';
-                if (detailDesc) detailDesc.style.opacity = '0';
-                if (detailBattery) detailBattery.style.opacity = '0';
-                if (detailPuffs) detailPuffs.style.opacity = '0';
-                if (detailLiquid) detailLiquid.style.opacity = '0';
-                if (buyNowBtn) buyNowBtn.style.opacity = '0';
-                mainImage.style.opacity = '0';
-
-                setTimeout(() => {
-                    // Update main image
-                    mainImage.src = this.src;
-
-                    // Update text content and links from data attributes
-                    if (detailTitle) detailTitle.textContent = this.dataset.title;
-                    if (detailDesc) detailDesc.textContent = this.dataset.desc;
-                    if (detailBattery) detailBattery.textContent = this.dataset.battery;
-                    if (detailPuffs) detailPuffs.textContent = this.dataset.puffs;
-                    if (detailLiquid) detailLiquid.textContent = this.dataset.liquid;
-                    if (buyNowBtn) buyNowBtn.href = this.dataset.link;
-
-                    // Fade back in
-                    mainImage.style.opacity = '1';
-                    if (detailTitle) detailTitle.style.opacity = '1';
-                    if (detailDesc) detailDesc.style.opacity = '1';
-                    if (detailBattery) detailBattery.style.opacity = '1';
-                    if (detailPuffs) detailPuffs.style.opacity = '1';
-                    if (detailLiquid) detailLiquid.style.opacity = '1';
-                    if (buyNowBtn) buyNowBtn.style.opacity = '1';
-                }, 200);
-            });
-        });
-
-        // Set initial styles for transitions
-        [detailTitle, detailDesc, detailBattery, detailPuffs, detailLiquid, buyNowBtn].forEach(el => {
-            if (el) el.style.transition = 'opacity 0.3s ease';
-        });
-
-        // Set first thumbnail as active by default
-        if (thumbnails[0]) {
-            thumbnails[0].style.borderColor = 'rgba(59, 130, 246, 0.8)';
-        }
-    }
-});
-
-// Add to cart animation
-document.querySelectorAll('.btn-product, .btn-buy-large').forEach(btn => {
-    btn.addEventListener('click', function (e) {
-        // Create ripple effect
-        const ripple = document.createElement('span');
-        ripple.style.position = 'absolute';
-        ripple.style.borderRadius = '50%';
-        ripple.style.background = 'rgba(255, 255, 255, 0.6)';
-        ripple.style.width = '20px';
-        ripple.style.height = '20px';
-        ripple.style.animation = 'ripple 0.6s ease-out';
-
-        const rect = this.getBoundingClientRect();
-        ripple.style.left = (e.clientX - rect.left - 10) + 'px';
-        ripple.style.top = (e.clientY - rect.top - 10) + 'px';
-
-        this.style.position = 'relative';
-        this.style.overflow = 'hidden';
-        this.appendChild(ripple);
-
-        setTimeout(() => ripple.remove(), 600);
-    });
-});
-
-// Add ripple animation
-const rippleStyle = document.createElement('style');
-rippleStyle.textContent = `
-    @keyframes ripple {
-        to {
-            width: 200px;
-            height: 200px;
-            opacity: 0;
-            margin-left: -90px;
-            margin-top: -90px;
-        }
-    }
-`;
-document.head.appendChild(rippleStyle);
-
-// Parallax effect for hero section
-window.addEventListener('scroll', () => {
-    const scrolled = window.pageYOffset;
-    const heroRight = document.querySelector('.hero-right img');
-
-    if (heroRight) {
-        heroRight.style.transform = `perspective(1000px) rotateY(-5deg) translateY(${scrolled * 0.3}px)`;
-    }
-});
-
-
-// Age verification modal
-const ageModal = document.getElementById("ageModal");
-const yesBtn = document.getElementById("yesBtn");
-const noBtn = document.getElementById("noBtn");
-
-window.addEventListener("load", () => {
-    if (localStorage.getItem("ageConfirmed") != "true") {
-        ageModal.style.display = "flex";
-    } else {
-        ageModal.style.display = "none";
-    }
-});
-
-yesBtn.addEventListener("click", () => {
-    localStorage.setItem("ageConfirmed", "true");
-    ageModal.style.display = "none";
-});
-
-noBtn.addEventListener("click", () => {
-    alert("Acceso restringido a mayores de 18 años.");
-    window.close();
-    window.location.href = "https://www.google.es";
-});
-
-// footer
-const city = document.getElementById("city");
-const cont = document.querySelectorAll(".foot-cont-three a");
-city.addEventListener("click", toggleCont);
-function toggleCont() {
-    city.classList.toggle("active");
-    Array.from(cont).forEach((el) => {
-        el.style.display = el.style.display === "block" ? "none" : "block";
-    });
-}
-
-// Footer year
-const yearSpan = document.querySelector('#year');
-if (yearSpan) {
-    yearSpan.innerText = new Date().getFullYear();
-}
+    run();
+  }
+})();
